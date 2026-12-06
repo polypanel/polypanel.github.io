@@ -17,6 +17,13 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+
+// One line per command, with newlines between them so selecting and copying the text keeps them
+// apart. Built as a string because a <pre> keeps every space in its markup.
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const installHtml = code.install
+    .map((line) => (line.startsWith('#') ? `<code class="comment">${escape(line)}</code>` : `<code><span class="prompt">$</span>${escape(line)}</code>`))
+    .join('\n');
 const t = strings[locale];
 const images = { validation, filters, dark };
 const samples = [code.form, code.table, code.dashboard];
@@ -65,7 +72,7 @@ const frontends = [
                         <span class="copy-label">{t.hero.copy}</span>
                     </button>
                 </div>
-                <pre>{code.install.map((line) => <code><span class="prompt">$</span> {line}</code>)}</pre>
+                <pre set:html={installHtml} />
             </div>
         </div>
 

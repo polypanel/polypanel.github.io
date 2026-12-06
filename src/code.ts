@@ -36,8 +36,11 @@ export const dashboard = `Panel::make()
     .widget(Chart::line("New customers", "customers").per_day("created_at", 14))
     .widget(Chart::doughnut("Products by status", "products").group_by("status"))`;
 
+// In a Laravel for Rust app. The installer is a console command that PolyPanel's service provider
+// adds, so the provider goes in first; lines starting with # are comments the shell ignores.
 export const install = [
     'cargo add polypanel --git https://github.com/polypanel/polypanel',
     'npm install github:polypanel/react',
+    '# Add PolyPanelServiceProvider in src/app.rs, then:',
     'cargo run -- polypanel:install',
 ];
