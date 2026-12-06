@@ -1,0 +1,138 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-sans-arabic';
+import '../styles/site.css';
+import GitHubIcon from '../components/GitHubIcon.astro';
+import Icon from '../components/Icon.astro';
+import { github, href, strings, type Locale } from '../i18n';
+import logo from '../assets/logo.svg?raw';
+
+interface Props {
+    locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = strings[locale];
+const other = locale === 'en' ? '/ar/' : '/';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang={locale} dir={t.dir}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{t.title}</title>
+        <meta name="description" content={t.description} />
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang="en" href={new URL('/', Astro.site)} />
+        <link rel="alternate" hreflang="ar" href={new URL('/ar/', Astro.site)} />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <meta property="og:title" content={t.title} />
+        <meta property="og:description" content={t.description} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonical} />
+        <meta name="theme-color" content="#f59e0b" />
+        <script is:inline>
+            // The docs (Starlight) keep the theme in the same key, so both halves of the site agree.
+            const stored = localStorage.getItem('starlight-theme');
+            const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        </script>
+    </head>
+    <body>
+        <header class="header">
+            <div class="container header-row">
+                <a class="brand" href={href(locale, '')} aria-label="PolyPanel">
+                    <span class="brand-mark" set:html={logo} />
+                    <span>PolyPanel</span>
+                </a>
+                <nav class="nav" id="nav" aria-label={t.nav.menu}>
+                    <a href={href(locale, 'docs/introduction/')}>{t.nav.docs}</a>
+                    <a href={href(locale, 'docs/plugins/')}>{t.nav.plugins}</a>
+                    <a href={href(locale, 'docs/roadmap/')}>{t.nav.roadmap}</a>
+                </nav>
+                <div class="header-tools">
+                    <a class="tool" href={other} hreflang={locale === 'en' ? 'ar' : 'en'} lang={locale === 'en' ? 'ar' : 'en'}>
+                        <Icon name="language" size={18} />
+                        <span>{t.nav.language}</span>
+                    </a>
+                    <button class="tool icon-only" type="button" id="theme" aria-label={t.nav.theme} title={t.nav.theme}>
+                        <span class="when-light"><Icon name="moon" size={18} /></span>
+                        <span class="when-dark"><Icon name="sun" size={18} /></span>
+                    </button>
+                    <a class="tool icon-only" href={github} aria-label={t.nav.github} title={t.nav.github}><GitHubIcon /></a>
+                    <button class="tool icon-only menu-button" type="button" id="menu" aria-controls="nav" aria-expanded="false" aria-label={t.nav.menu}>
+                        <Icon name="menu" size={20} />
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <slot />
+        </main>
+
+        <footer class="footer">
+            <div class="container footer-grid">
+                <div class="footer-about">
+                    <a class="brand" href={href(locale, '')}>
+                        <span class="brand-mark" set:html={logo} />
+                        <span>PolyPanel</span>
+                    </a>
+                    <p>{t.footer.tagline}</p>
+                </div>
+                <div>
+                    <h2>{t.footer.docs}</h2>
+                    <ul>
+                        <li><a href={href(locale, 'docs/getting-started/')}>{t.footer.links.start}</a></li>
+                        <li><a href={href(locale, 'docs/resources/')}>{t.footer.links.resources}</a></li>
+                        <li><a href={href(locale, 'docs/forms/')}>{t.footer.links.forms}</a></li>
+                        <li><a href={href(locale, 'docs/tables/')}>{t.footer.links.tables}</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2>{t.footer.project}</h2>
+                    <ul>
+                        <li><a href={href(locale, 'docs/roadmap/')}>{t.footer.links.roadmap}</a></li>
+                        <li><a href={`${github}/blob/main/CHANGELOG.md`}>{t.footer.links.changelog}</a></li>
+                        <li><a href={`${github}/issues`}>{t.footer.links.issues}</a></li>
+                        <li><a href={href(locale, 'docs/releasing/')}>{t.footer.links.releasing}</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="container footer-bottom">
+                <span>© {year} PolyPanel · MIT</span>
+                <span>{t.footer.inspired}</span>
+            </div>
+        </footer>
+
+        <script>
+            const root = document.documentElement;
+            document.getElementById('theme')?.addEventListener('click', () => {
+                const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                root.dataset.theme = theme;
+                localStorage.setItem('starlight-theme', theme);
+            });
+
+            const menu = document.getElementById('menu');
+            menu?.addEventListener('click', () => {
+                const open = document.body.classList.toggle('menu-open');
+                menu.setAttribute('aria-expanded', String(open));
+            });
+
+            // Copy buttons: the text to copy is in data-copy.
+            for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+                button.addEventListener('click', async () => {
+                    await navigator.clipboard.writeText(button.dataset.copy ?? '');
+                    const label = button.querySelector('.copy-label');
+                    if (!label) return;
+                    const before = label.textContent;
+                    label.textContent = button.dataset.copied ?? before;
+                    setTimeout(() => (label.textContent = before), 1500);
+                });
+            }
+        </script>
+    </body>
+</html>

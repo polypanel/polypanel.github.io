@@ -1,0 +1,214 @@
+---
+import { Code } from 'astro:components';
+import { Image } from 'astro:assets';
+import Site from '../layouts/Site.astro';
+import Icon from './Icon.astro';
+import GitHubIcon from './GitHubIcon.astro';
+import { github, href, strings, type Locale } from '../i18n';
+import * as code from '../code';
+import dashboard from '../assets/dashboard.png';
+import validation from '../assets/validation.png';
+import filters from '../assets/filters.png';
+import dark from '../assets/dark.png';
+import rtl from '../assets/rtl.png';
+
+interface Props {
+    locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = strings[locale];
+const images = { validation, filters, dark };
+const samples = [code.form, code.table, code.dashboard];
+
+const servers = [
+    { name: 'Rust', ready: true },
+    { name: 'Go', ready: false },
+    { name: 'PHP', ready: false },
+];
+const frontends = [
+    { name: 'React', ready: true },
+    { name: 'Vue', ready: false },
+];
+---
+
+<Site locale={locale}>
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container hero-inner">
+            <a class="badge" href={href(locale, 'docs/roadmap/')}>
+                <span class="badge-dot"></span>
+                {t.hero.badge}
+            </a>
+            <h1>
+                {t.hero.title[0]}
+                <span class="gradient">{t.hero.title[1]}</span>
+            </h1>
+            <p class="lead">{t.hero.text}</p>
+            <div class="buttons">
+                <a class="button primary" href={href(locale, 'docs/getting-started/')}>
+                    {t.hero.start}
+                    <Icon name="arrow" size={18} />
+                </a>
+                <a class="button" href={github}>
+                    <GitHubIcon />
+                    {t.hero.github}
+                </a>
+            </div>
+
+            <div class="terminal" dir="ltr">
+                <div class="terminal-bar">
+                    <span></span><span></span><span></span>
+                    <strong>{t.hero.install}</strong>
+                    <button class="copy" type="button" data-copy={code.install.join('\n')} data-copied={t.hero.copied}>
+                        <Icon name="copy" size={16} />
+                        <span class="copy-label">{t.hero.copy}</span>
+                    </button>
+                </div>
+                <pre>{code.install.map((line) => <code><span class="prompt">$</span> {line}</code>)}</pre>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="browser">
+                <div class="browser-bar" dir="ltr">
+                    <span></span><span></span><span></span>
+                    <div class="browser-url">localhost:8000/admin</div>
+                </div>
+                <Image src={dashboard} alt={t.hero.screenshot} widths={[700, 1400, 2800]} sizes="(min-width: 1200px) 1150px, 100vw" loading="eager" />
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <header class="section-head">
+                <p class="eyebrow">{t.packages.eyebrow}</p>
+                <h2>{t.packages.title}</h2>
+                <p>{t.packages.text}</p>
+            </header>
+            <div class="packages">
+                {
+                    t.packages.items.map((item) => (
+                        <a class="package" href={href(locale, item.href)}>
+                            <span class="package-icon">
+                                <Icon name={item.icon} />
+                            </span>
+                            <h3>{item.name}</h3>
+                            <p>{item.text}</p>
+                        </a>
+                    ))
+                }
+            </div>
+        </div>
+    </section>
+
+    {
+        t.showcase.map((item, index) => (
+            <section class:list={['section', 'showcase', { alt: index % 2 === 1 }]}>
+                <div class="container showcase-grid">
+                    <div class="showcase-text">
+                        <p class="eyebrow">{item.eyebrow}</p>
+                        <h2>{item.title}</h2>
+                        <p>{item.text}</p>
+                        <a class="more" href={href(locale, item.href)}>
+                            {item.link}
+                            <Icon name="arrow" size={16} />
+                        </a>
+                        <div class="code-window" dir="ltr">
+                            <div class="code-bar">
+                                <span />
+                                <span />
+                                <span />
+                                <em>{item.file}</em>
+                            </div>
+                            <Code code={samples[index]} lang="rust" theme="github-dark-default" />
+                        </div>
+                    </div>
+                    <div class="showcase-shot">
+                        <Image src={images[item.image as keyof typeof images]} alt={item.alt} widths={[700, 1400]} sizes="(min-width: 1000px) 600px, 100vw" />
+                    </div>
+                </div>
+            </section>
+        ))
+    }
+
+    <section class="section rtl-section">
+        <div class="container">
+            <header class="section-head">
+                <p class="eyebrow">{t.rtl.eyebrow}</p>
+                <h2>{t.rtl.title}</h2>
+                <p>{t.rtl.text}</p>
+            </header>
+            <div class="browser">
+                <div class="browser-bar" dir="ltr">
+                    <span></span><span></span><span></span>
+                    <div class="browser-url">localhost:8000/admin/products</div>
+                </div>
+                <Image src={rtl} alt={t.rtl.alt} widths={[700, 1400, 2800]} sizes="(min-width: 1200px) 1150px, 100vw" />
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container backends">
+            <header class="section-head">
+                <p class="eyebrow">{t.backends.eyebrow}</p>
+                <h2>{t.backends.title}</h2>
+                <p>{t.backends.text}</p>
+            </header>
+            <div class="stack">
+                <div class="stack-row">
+                    <h3>{t.backends.frontends}</h3>
+                    <div class="chips">
+                        {
+                            frontends.map((item) => (
+                                <span class:list={['chip', { ready: item.ready }]}>
+                                    {item.name}
+                                    <small>{item.ready ? t.backends.available : t.backends.planned}</small>
+                                </span>
+                            ))
+                        }
+                    </div>
+                </div>
+                <div class="stack-wire" aria-hidden="true">Inertia · JSON</div>
+                <div class="stack-row">
+                    <h3>{t.backends.servers}</h3>
+                    <div class="chips">
+                        {
+                            servers.map((item) => (
+                                <span class:list={['chip', { ready: item.ready }]}>
+                                    {item.name}
+                                    <small>{item.ready ? t.backends.available : t.backends.planned}</small>
+                                </span>
+                            ))
+                        }
+                    </div>
+                </div>
+            </div>
+            <a class="more center" href={href(locale, 'docs/roadmap/')}>
+                {t.backends.link}
+                <Icon name="arrow" size={16} />
+            </a>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="cta">
+                <h2>{t.cta.title}</h2>
+                <p>{t.cta.text}</p>
+                <div class="buttons">
+                    <a class="button primary" href={href(locale, 'docs/getting-started/')}>
+                        {t.cta.start}
+                        <Icon name="arrow" size={18} />
+                    </a>
+                    <a class="button on-dark" href={github}>
+                        <GitHubIcon />
+                        {t.cta.github}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</Site>

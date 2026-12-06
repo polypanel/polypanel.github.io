@@ -1,15 +1,23 @@
 # polypanel.github.io
 
 The [PolyPanel](https://github.com/polypanel/polypanel) website, at
-[polypanel.github.io](https://polypanel.github.io): a landing page in English and Arabic, and the
-documentation, built with [Astro](https://astro.build/) and
+[polypanel.github.io](https://polypanel.github.io): a landing page in English and Arabic, built
+with [Astro](https://astro.build/), and the documentation, built with
 [Starlight](https://starlight.astro.build/).
 
 The documentation pages aren't kept here. They live in `docs/` in
 [polypanel/polypanel](https://github.com/polypanel/polypanel), beside the code they describe, and
-`npm run sync` copies them in before each build. Change a docs page there; change the landing pages
-(`src/content/docs/index.mdx` and its Arabic twin in `ar/`), the sidebar (`astro.config.mjs`), and
-the styles here.
+`npm run sync` copies them in before each build. Change a docs page there; change the rest here:
+
+| Where | What |
+| --- | --- |
+| `src/pages/index.astro`, `src/pages/ar/index.astro` | The landing pages, both drawn by `src/components/Landing.astro` |
+| `src/i18n.ts` | The landing pages' text, in English and Arabic |
+| `src/code.ts` | The Rust samples on the landing pages |
+| `src/layouts/Site.astro` | The landing pages' header and footer |
+| `src/styles/site.css` | The landing pages' styles |
+| `astro.config.mjs` | The docs' sidebar |
+| `src/styles/polypanel.css` | The docs' colors and font |
 
 ## Working on the site
 

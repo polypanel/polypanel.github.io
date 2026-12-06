@@ -1,7 +1,8 @@
-/* PolyPanel's amber, as the demo's panels use it. */
+/* The docs in PolyPanel's amber and font, to match the landing pages. */
 :root {
+    --sl-font: 'Inter Variable', 'Noto Sans Arabic Variable', ui-sans-serif, system-ui, sans-serif;
     --sl-color-accent-low: #451a03;
-    --sl-color-accent: #d97706;
+    --sl-color-accent: #f59e0b;
     --sl-color-accent-high: #fde68a;
 }
 
@@ -11,7 +12,6 @@
     --sl-color-accent-high: #78350f;
 }
 
-.hero img {
-    border-radius: 0.75rem;
-    box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.45);
+.site-title {
+    font-weight: 700;
 }

@@ -14,7 +14,7 @@ export default defineConfig({
             social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/polypanel/polypanel' }],
             // The docs pages set their own edit links, to polypanel/polypanel's `docs/`.
             editLink: { baseUrl: 'https://github.com/polypanel/polypanel.github.io/edit/main/' },
-            customCss: ['./src/styles/polypanel.css'],
+            customCss: ['@fontsource-variable/inter', '@fontsource-variable/noto-sans-arabic', './src/styles/polypanel.css'],
             defaultLocale: 'root',
             locales: {
                 root: { label: 'English', lang: 'en' },
