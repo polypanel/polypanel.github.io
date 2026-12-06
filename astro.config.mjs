@@ -1,11 +1,10 @@
-// The PolyPanel website: a landing page, in English and Arabic, and the documentation from `docs/`,
-// which `npm run sync` copies in before each build.
+// The PolyPanel website: a landing page, in English and Arabic, and the documentation from
+// polypanel/polypanel's `docs/`, which `npm run sync` copies in before each build.
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
     site: 'https://polypanel.github.io',
-    base: '/polypanel',
     integrations: [
         starlight({
             title: 'PolyPanel',
@@ -13,7 +12,8 @@ export default defineConfig({
             logo: { src: './src/assets/logo.svg' },
             favicon: '/favicon.svg',
             social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/polypanel/polypanel' }],
-            editLink: { baseUrl: 'https://github.com/polypanel/polypanel/edit/main/' },
+            // The docs pages set their own edit links, to polypanel/polypanel's `docs/`.
+            editLink: { baseUrl: 'https://github.com/polypanel/polypanel.github.io/edit/main/' },
             customCss: ['./src/styles/polypanel.css'],
             defaultLocale: 'root',
             locales: {

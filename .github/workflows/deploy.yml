@@ -1,0 +1,60 @@
+name: Deploy
+
+# Build the site on every pull request, so broken links fail it, and deploy it to GitHub Pages on
+# every push to main, by hand from the Actions tab, or when polypanel/polypanel's docs change: its
+# docs workflow sends a "docs" event here.
+on:
+    push:
+        branches: [main]
+    pull_request:
+    repository_dispatch:
+        types: [docs]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: pages
+    cancel-in-progress: false
+
+jobs:
+    build:
+        name: Build
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            # The documentation pages live beside the code. While polypanel/polypanel is private,
+            # DOCS_TOKEN must be a token that may read its contents.
+            - uses: actions/checkout@v4
+              with:
+                  repository: polypanel/polypanel
+                  path: polypanel
+                  token: ${{ secrets.DOCS_TOKEN || github.token }}
+                  sparse-checkout: docs
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm run build
+              env:
+                  POLYPANEL_DOCS: polypanel/docs
+            - uses: actions/upload-pages-artifact@v3
+              with:
+                  path: dist
+
+    deploy:
+        name: Deploy
+        needs: build
+        if: github.event_name != 'pull_request'
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - id: deployment
+              uses: actions/deploy-pages@v4

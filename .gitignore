@@ -1,3 +1,4 @@
+node_modules/
 # Copied from docs/ by `npm run sync`.
 src/content/docs/docs/
 dist/
